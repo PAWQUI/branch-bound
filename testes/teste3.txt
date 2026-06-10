@@ -1,0 +1,13 @@
+10 10
+100 100 100 100 100 100 100 100 100 100
+100 100 100 100 100 100 100 100 100 100
+100 100 100 100 100 100 100 100 100 100
+100 100 100 100 100 100 100 100 100 100
+100 100 100 100 100 100 100 100 100 100
+100 100 100 100 100 100 100 100 100 100
+100 100 100 100 100 100 100 100 100 100
+100 100 100 100 100 100 100 100 100 100
+100 100 100 100 100 100 100 100 100 100
+100 100 100 100 100 100 100 100 100 100
+
+Uma matriz 10x10 perfeitamente homogênea, onde todas as ofertas são 100. Como não há variação de valores, nenhuma das duas funções limitantes consegue prever se um caminho é melhor que o outro, pois qualquer combinação restante sempre promete a mesma soma perfeita. Isso significa que o corte por otimização simplesmente morre e o algoritmo é forçado a fazer uma busca exaustiva, testando permutações idênticas até o final. Para piorar, como não tem nenhum zero, o corte por viabilidade também não trabalha. O resultado vai ser uma explosão massiva no número de nós e as duas funções vão empatar de novo, mas dessa vez sofrendo juntas no pior caso possível do algoritmo.

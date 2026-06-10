@@ -4,34 +4,24 @@
 #include <time.h>
 #include <getopt.h>
 
-/* ------------------------------------------------------------------ */
-/* Estruturas de Dados                                                */
-/* ------------------------------------------------------------------ */
-
 typedef struct {
-    int p;   /* número de produtos */
-    int c;   /* número de clientes */
-    int **o; /* o[i][j]: oferta do cliente j pelo produto i */
+    int p;
+    int c;
+    int **o;
 } Instancia;
 
 typedef struct {
-    int sem_viabilidade; /* -f: desliga cortes por viabilidade */
-    int sem_otimalidade; /* -o: desliga cortes por otimalidade */
-    int limite_do_prof;  /* -a: usa a função limitante do professor */
+    int sem_viabilidade; //cortes por viabilidade
+    int sem_otimalidade; //cortes por otimalidade 
+    int limite_dado;  //usa a função limitante dada
 } Flags;
 
-/* Estado mutável compartilhado na recursão do B&B */
 typedef struct {
     int melhor_valor;
-    int *melhor_aloc; /* melhor_aloc[i] = cliente do produto i, ou -1 */
+    int *melhor_aloc;
     long long nos;
 } EstadoBnB;
 
-/* ------------------------------------------------------------------ */
-/* Input                                                              */
-/* ------------------------------------------------------------------ */
-
-/* Lê p, c e a matriz de ofertas da entrada padrão */
 static Instancia *ler_entrada(void) {
     Instancia *inst = malloc(sizeof(Instancia));
     if (!inst) { perror("malloc"); exit(1); }
@@ -56,7 +46,6 @@ static Instancia *ler_entrada(void) {
     return inst;
 }
 
-/* Libera a memória da instância */
 static void liberar_instancia(Instancia *inst) {
     for (int i = 0; i < inst->p; i++)
         free(inst->o[i]);
@@ -64,11 +53,6 @@ static void liberar_instancia(Instancia *inst) {
     free(inst);
 }
 
-/* ------------------------------------------------------------------ */
-/* Output                                                             */
-/* ------------------------------------------------------------------ */
-
-/* Imprime as alocações aceitas e o valor total */
 static void imprimir_solucao(Instancia *inst, EstadoBnB *estado) {
     for (int i = 0; i < inst->p; i++)
         if (estado->melhor_aloc[i] >= 0)
@@ -76,18 +60,14 @@ static void imprimir_solucao(Instancia *inst, EstadoBnB *estado) {
     printf("%d\n", estado->melhor_valor);
 }
 
-/* Imprime número de nós e tempo de execução (sem E/S) no stderr */
 static void imprimir_relatorio(EstadoBnB *estado, double tempo) {
     fprintf(stderr, "nos: %lld\n", estado->nos);
     fprintf(stderr, "tempo: %.6f s\n", tempo);
 }
 
-/* ------------------------------------------------------------------ */
-/* Funções de Bounding                                                */
-/* ------------------------------------------------------------------ */
 
 /* B_dada: valor_atual + |produtos_restantes| * max_oferta_global */
-static int limite_professor(Instancia *inst, int nivel, int valor, const int *ocupado) {
+static int limite_funcao_dada(Instancia *inst, int nivel, int valor, const int *ocupado) {
     int max = 0;
     for (int i = nivel; i < inst->p; i++)
         for (int j = 0; j < inst->c; j++)
@@ -109,21 +89,11 @@ static int limite_matching(Instancia *inst, int nivel, int valor, const int *ocu
     return total;
 }
 
-/* ------------------------------------------------------------------ */
-/* Branch & Bound                                                     */
-/* ------------------------------------------------------------------ */
-
-/*
- * Branch & Bound recursivo (DFS).
- * aloc[i] = cliente alocado ao produto i, ou -1.
- * ocupado[j] marca clientes já comprometidos.
- * Ambos são restaurados por backtracking.
- */
 static void bb(Instancia *inst, Flags *flags, EstadoBnB *estado,
                int nivel, int valor_atual, int *aloc, int *ocupado) {
     estado->nos++;
 
-    /* folha: todos os produtos foram decididos */
+    // folha: todos os produtos foram decididos 
     if (nivel == inst->p) {
         if (valor_atual > estado->melhor_valor) {
             estado->melhor_valor = valor_atual;
@@ -132,23 +102,23 @@ static void bb(Instancia *inst, Flags *flags, EstadoBnB *estado,
         return;
     }
 
-    /* corte por otimalidade */
+    // corte por otimalidade 
     if (!flags->sem_otimalidade) {
-        int limite = flags->limite_do_prof
-            ? limite_professor(inst, nivel, valor_atual, ocupado)
+        int limite = flags->limite_dado
+            ? limite_funcao_dada(inst, nivel, valor_atual, ocupado)
             : limite_matching(inst, nivel, valor_atual, ocupado);
         if (limite <= estado->melhor_valor)
             return;
     }
 
-    /* ramo: não vender o produto `nivel` */
+    // ramo: não vender o produto 
     aloc[nivel] = -1;
     bb(inst, flags, estado, nivel + 1, valor_atual, aloc, ocupado);
 
     /* ramo: vender o produto `nivel` para cada cliente disponível */
     for (int j = 0; j < inst->c; j++) {
         if (ocupado[j]) continue;
-        /* corte por viabilidade: oferta 0 indica que o cliente não quer o produto */
+        // corte por viabilidade
         if (!flags->sem_viabilidade && inst->o[nivel][j] == 0) continue;
 
         ocupado[j] = 1;
@@ -159,10 +129,6 @@ static void bb(Instancia *inst, Flags *flags, EstadoBnB *estado,
     aloc[nivel] = -1;
 }
 
-/* ------------------------------------------------------------------ */
-/* Main                                                               */
-/* ------------------------------------------------------------------ */
-
 int main(int argc, char *argv[]) {
     Flags flags = {0, 0, 0};
     int op;
@@ -170,7 +136,7 @@ int main(int argc, char *argv[]) {
         switch (op) {
             case 'f': flags.sem_viabilidade = 1; break;
             case 'o': flags.sem_otimalidade = 1; break;
-            case 'a': flags.limite_do_prof  = 1; break;
+            case 'a': flags.limite_dado  = 1; break;
             default:
                 fprintf(stderr, "Uso: %s [-f] [-o] [-a]\n", argv[0]);
                 return 1;

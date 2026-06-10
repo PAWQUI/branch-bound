@@ -1,0 +1,65 @@
+make teste TESTE=testes/teste1.txt
+
+Sem Flag: Função B_Matching
+./abey < testes/teste1.txt
+1 1
+2 2
+3 3
+4 4
+5 5
+350
+nos: 1188
+tempo: 0.000051 s
+
+Flag -f: Desligando cortes de viabilidade
+./abey -f < testes/teste1.txt
+1 1
+2 2
+3 3
+4 4
+5 5
+350
+nos: 1188
+tempo: 0.000042 s
+
+Flag -o: Desligando cortes de otimidade
+./abey -o < testes/teste1.txt
+1 1
+2 2
+3 3
+4 4
+5 5
+350
+nos: 23086
+tempo: 0.000191 s
+Flag -a: Função dada
+./abey -a < testes/teste1.txt
+1 1
+2 2
+3 3
+4 4
+5 5
+350
+nos: 1591
+tempo: 0.000064 s
+Flag -f -a: Função dada com cortes de viabilidade
+./abey -a -f < testes/teste1.txt
+1 1
+2 2
+3 3
+4 4
+5 5
+350
+nos: 1591
+tempo: 0.000064 s
+
+Flag -f -o: Função do dada com cortes de otimidade
+./abey -a -o < testes/teste1.txt
+1 1
+2 2
+3 3
+4 4
+5 5
+350
+nos: 23086
+tempo: 0.000195 s

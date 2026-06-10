@@ -1,0 +1,11 @@
+8 12
+500 480 470 460 10 10 10 10 10 10 10 10
+490 500 480 470 10 10 10 10 10 10 10 10
+480 490 500 480 10 10 10 10 10 10 10 10
+470 480 490 500 10 10 10 10 10 10 10 10
+500 495 490 485 10 10 10 10 10 10 10 10
+495 500 485 490 10 10 10 10 10 10 10 10
+490 485 500 495 10 10 10 10 10 10 10 10
+485 490 495 500 10 10 10 10 10 10 10 10
+
+Esse teste de 8 produtos e 12 clientes esconde faz a função dada e o matching empatarem em nós. Como os 4 primeiros clientes concentram o topo das ofertas (na faixa de 500) para todo mundo, o valor máximo global que a função dada pega acaba sendo o mesmo valor máximo individual que o matching encontra. Para ajudar, como há mais produtos do que clientes bons, o algoritmo é forçado a preencher esses 4 primeiros rapidamente. Assim que eles ficam ocupados, o valor das ofertas despenca para 10 na matriz inteira, fazendo com que ambos os limites jogem as estimativas no chão e cortem os ramos exatamente no mesmo momento. 

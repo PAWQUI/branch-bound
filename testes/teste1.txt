@@ -1,0 +1,9 @@
+5 8
+100 90 80 70 60 50 40 30
+95 85 75 65 55 45 35 25
+90 80 70 60 50 40 30 20
+85 75 65 55 45 35 25 15
+80 70 60 50 40 30 20 10
+
+São 5 produtos e 8 clientes com a matriz lotada, então o corte por viabilidade não vai trabalhar nada, já que não tem nenhum zero ali. Como os valores caem certinho de linha em linha, os primeiros clientes são bem disputados pelos produtos, o que alarga a árvore de busca. O limite_matching vai ser eficiente porque a tabela é bem ordenada, matando os ramos ruins direto. Já a outra função limitante vai superestimar o ganho e aumentar o número de nós à toa. É o cenário perfeito para testar o peso do corte por otimalidade pura.
+
